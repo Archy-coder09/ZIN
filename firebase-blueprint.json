@@ -1,0 +1,82 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User profile information including WhatsApp and name",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "email": { "type": "string" },
+        "themeColor": { "type": "string", "description": "Hex color for profile theme" },
+        "themeFont": { "type": "string", "description": "Font family for profile theme" },
+        "photoURL": { "type": "string", "description": "URL or base64 of the profile photo" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "firstName", "lastName", "whatsapp"]
+    },
+    "TrainingProgress": {
+      "title": "Training Progress",
+      "description": "User progress tracking for specific courses",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "integer" },
+        "courseTitle": { "type": "string" },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "completed"] },
+        "progress": { "type": "number" },
+        "goals": { "type": "array", "items": { "type": "string" } },
+        "reminders": { "type": "boolean" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "status"]
+    },
+    "NGOApplication": {
+      "title": "NGO Application",
+      "description": "User application to join an NGO or association",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "ngoId": { "type": "string" },
+        "ngoName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "appliedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "ngoId", "status"]
+    },
+    "CalendarGoal": {
+      "title": "Calendar Goal",
+      "description": "User goals or objectives for a specific date",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "type": "string", "enum": ["study", "meeting", "other"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "title"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile documents"
+    },
+    "/progress/{progressId}": {
+      "schema": "TrainingProgress",
+      "description": "Course progress tracking documents"
+    },
+    "/ngo_applications/{applicationId}": {
+      "schema": "NGOApplication",
+      "description": "NGO application documents"
+    },
+    "/calendar_goals/{goalId}": {
+      "schema": "CalendarGoal",
+      "description": "User calendar goals"
+    }
+  }
+}

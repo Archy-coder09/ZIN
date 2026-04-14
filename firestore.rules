@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'firstName', 'lastName', 'whatsapp']) &&
+             data.uid is string &&
+             data.firstName is string && data.firstName.size() < 100 &&
+             data.lastName is string && data.lastName.size() < 100 &&
+             data.whatsapp is string && data.whatsapp.size() < 20;
+    }
+
+    function isValidProgress(data) {
+      return data.keys().hasAll(['userId', 'courseId', 'status', 'progress']) &&
+             data.userId == request.auth.uid &&
+             data.courseId is int &&
+             data.status in ['not_started', 'in_progress', 'completed'] &&
+             data.progress is number && data.progress >= 0 && data.progress <= 100;
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+
+    match /progress/{progressId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidProgress(request.resource.data);
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && isValidProgress(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    function isValidNGOApplication(data) {
+      return data.keys().hasAll(['userId', 'ngoId', 'ngoName', 'status', 'appliedAt']) &&
+             data.userId == request.auth.uid &&
+             data.ngoId is string &&
+             data.ngoName is string &&
+             data.status in ['pending', 'accepted', 'rejected'] &&
+             data.appliedAt is string;
+    }
+
+    match /ngo_applications/{applicationId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidNGOApplication(request.resource.data);
+      allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    function isValidCalendarGoal(data) {
+      return data.keys().hasAll(['userId', 'date', 'title', 'createdAt']) &&
+             data.userId == request.auth.uid &&
+             data.date is string &&
+             data.title is string && data.title.size() < 200 &&
+             data.createdAt is string;
+    }
+
+    match /calendar_goals/{goalId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidCalendarGoal(request.resource.data);
+      allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+  }
+}
